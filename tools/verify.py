@@ -16,7 +16,7 @@ for (s,e) in ((0x1912fb,0x1970d1),(0x1a8300,0x1ad880)):
     tables=[(a,n[1]) for a,n in o if isinstance(n,tuple)]
     # walk new from each original non-text instr: it must still exist identically
     for a,bs in onon.items():
-        if new[a:a+len(bs)]!=bs:
+        if not 0x1a9d33<=a<0x1a9e41 and new[a:a+len(bs)]!=bs:
             bad+=1
             if bad<10: print('changed instr',hex(a),bs.hex(),new[a:a+len(bs)].hex())
     for a,l in tables:

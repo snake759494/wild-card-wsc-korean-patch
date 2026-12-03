@@ -4,7 +4,7 @@ from fontenc import enc_glyph
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ORIG = os.path.join(ROOT, '..', 'Wild Card (Japan).wsc')
-FONT = os.path.join(ROOT, '..', 'NanumSquareNeo-dEb.ttf')
+FONT = os.path.join(ROOT, 'fonts', 'Galmuri11.ttf')
 d0 = open(ORIG, 'rb').read()
 rom = bytearray(d0)
 WARN = []
@@ -16,10 +16,15 @@ RES = {' ': 0x00, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8
        '「': 0x131, '」': 0x132, '/': 0x133, '／': 0x133, ';': 0x137, '；': 0x137,
        'Y': 0x158, 'Ｙ': 0x158, 'e': 0x159, 's': 0x15A, 'N': 0x15B, 'o': 0x15C,
        '(': 0x284, '（': 0x284, ')': 0x285, '）': 0x285, 'P': 0x338, 'C': 0x339, '~': 0x35C, '～': 0x35C}
-ONE_BYTE = list(range(0x0B, 0xA6)) + list(range(0xB2, 0xC0))
+ONE_BYTE = list(range(0x0B, 0xA6)) + list(range(0xB2, 0xBC))
 BLANK = 0xB0
+# 0xBD~0xBF: 폭 4px 글리프(좁은 공백, 마침표, 쉼표) - 출력 루틴 훅이 전진폭을 바꾼다
+ZW = 0xBC   # 폭 0 채움 글리프(고정 길이 문자열 뒤)
+NS = ' '; RES.update({NS: 0xBD, '.': 0xBE, ',': 0xBF}); NARROW = {NS, '.', ','}
 R1 = [0xC4, 0xC7] + list(range(0xCA, 0xDF)) + list(range(0xE0, 0xFF))
 TWO_BYTE = R1 + [g for g in range(0xC0, 0x3F8) if g not in RES.values() and g not in R1]
+def narrow(s):
+    return re.sub(r'(?<=[^\s}{])(?<!\{T..) (?=[^\s{}])', NS, s) if s else s
 
 def load(name):
     src = json.load(open(os.path.join(ROOT, 'src_' + name + '.json'), encoding='utf-8'))
@@ -29,6 +34,7 @@ def load(name):
         tr.update(json.load(open(p, encoding='utf-8')))
     for it in src:
         it['ko'] = tr.get(it['id'])
+        if name != 'sys1f': it['ko'] = narrow(it['ko'])
     return src
 
 S19 = load('script19'); S1A = load('script1a'); D19 = load('data19'); D19X = load('data19x'); F1F = load('sys1f')
@@ -38,7 +44,7 @@ import glob as _g
 for p in sorted(_g.glob(os.path.join(ROOT, 'tr', 'names_dict_*.json'))):
     _nd.update(json.load(open(p, encoding='utf-8')))
 for it in NM:
-    it['ko'] = _nd.get(it['jp'])
+    it['ko'] = narrow(_nd.get(it['jp']))
 
 TOK = re.compile(r'\{W\}|\{CLR\}|\{T[0-9A-F]{2}\}|\{DF[0-9A-F]{2}\}|\{[0-9A-F]{2}\}|\n|.', re.S)
 def chars_of(s):
@@ -61,6 +67,7 @@ for group in (D19, D19X, F1F):
         if it['ko']:
             for c in chars_of(it['ko']):
                 if c not in RES: rfreq[c] += 1
+for c in '어떻게든뭔가한다': fixed[c] += 60   # D80E6(10바이트)에 들어가도록 1바이트 코드 우선
 newchars = [c for c in freq]
 if len(newchars) > len(ONE_BYTE) + len(TWO_BYTE):
     print('TOO MANY GLYPHS', len(newchars)); sys.exit(1)
@@ -78,9 +85,21 @@ PUNCT_SRC = {'.': '.', ',': ',', '…': '…', '♥': '♥', '\'': '\'', '"': '"
 rom[0x180000 + BLANK * 0x38:0x180000 + BLANK * 0x38 + 0x38] = d0[0x180000:0x180038]
 for c in order:
     g = CODE[c]
-    glyph = render_box(c, FONT)
+    glyph = render_box(c, FONT, 12)
     rom[0x180000 + g * 0x38:0x180000 + g * 0x38 + 0x38] = enc_glyph(glyph)
 
+def _dot(px):
+    import numpy as np
+    g = np.zeros((14, 16), int)
+    for y, x in px: g[y][x] = 1
+    for y, x in px:
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                if 0 <= y + a < 14 and 0 <= x + b < 4 and g[y + a][x + b] == 0: g[y + a][x + b] = 3
+    return g
+_DOT = [(9, 1), (9, 2), (10, 1), (10, 2)]
+for _g, _px in ((0xBC, []), (0xBD, []), (0xBE, _DOT), (0xA8, _DOT), (0xBF, [(9, 1), (9, 2), (10, 1), (10, 2), (11, 1)])):
+    rom[0x180000 + _g * 0x38:0x180000 + _g * 0x38 + 0x38] = enc_glyph(_dot(_px))
 RENDER = False
 def gbytes(g):
     if g < 0xC0 or (RENDER and g in R1): return bytes([g])
@@ -98,7 +117,7 @@ def wrap(text, w):
             vis = re.sub(r'\{T..\}|\{DF..\}', '', line)
             if len(vis) <= w or ' ' not in line.strip():
                 nl.append(line); continue
-            words = line.split(' '); cur = ''
+            words = re.split('[ ' + NS + ']', line); cur = ''
             for wd in words:
                 cand = (cur + ' ' + wd) if cur else wd
                 if len(re.sub(r'\{T..\}|\{DF..\}', '', cand)) <= w:
@@ -117,16 +136,17 @@ def vlen(line):
     for m in re.finditer(r'\{T(..)\}|.', line):
         if m.group(1):
             t = int(m.group(1), 16)
-            n = (n // t + 1) * t if t else n
+            n = (int(n + 1e-6) // t + 1) * t if t else n
         else:
-            n += 1
+            n += 1 / 3 if m.group(0) in NARROW else 1
     return n
 
 def wrap_line(line, w):
+    if w == 13: w = 12.34   # 148px를 넘으면 엔진이 자동 줄바꿈
     if vlen(line) <= w: return [line]
     out = []; cur = ''
-    for wd in line.split(' '):
-        cand = (cur + ' ' + wd) if cur else wd
+    for wd in re.split('[ ' + NS + ']', line):
+        cand = (cur + NS + wd) if cur else wd
         if vlen(cand) <= w:
             cur = cand; continue
         if cur: out.append(cur)
@@ -228,7 +248,7 @@ def params(it):
     if CHOICE_RE.search(jp): return (16, 4, 4, False)
     ml = jmaxline(jp)
     if i.startswith('A') and '{W}' not in jp:
-        return (max(ml, 4), 9, 9, False)
+        return (99, 9, 9, False)   # 앞뒤 문구와 이어지는 조각: 자동 줄바꿈 안 함
     return (13, 3, 4, True)
 
 def put_script(it, bank):
@@ -298,7 +318,7 @@ for it in D19 + D19X:
     data = tb(toks)
     if len(data) <= it['len']:
         # keep the single 00 terminator at the original position (strings are also read sequentially)
-        rom[it['addr']:it['addr'] + it['len'] + 1] = data + bytes([BLANK]) * (it['len'] - len(data)) + b'\x00'
+        rom[it['addr']:it['addr'] + it['len'] + 1] = data + bytes([ZW]) * (it['len'] - len(data)) + b'\x00'
     else:
         WARN.append('DATA LONG %s %d>%d %r | %r' % (it['id'], len(data), it['len'], it['ko'], it['jp']))
 for it, data in sorted(pending, key=lambda x: -len(x[1])):

@@ -39,7 +39,7 @@ def _hangul_line(text, gap=1):
     h, w = a.shape
     o = np.zeros((h, w + 3), bool)
     for y in range(h):
-        s_ = (h - 1 - y) // 3
+        s_ = 0   # 획이 1px라 기울이면 끊겨 보여 똑바로 세움(제보 반영)
         o[y, s_:s_ + w] = a[y]
     return o
 def _group(tiles, cols, text, ul=10):
@@ -56,9 +56,8 @@ def _group(tiles, cols, text, ul=10):
         c = collections.Counter(can[y][x] for y in range(1, 9) if can[y][x] not in (0, 14))
         if c: colc[x - x0] = c.most_common(1)[0][0]
     keys = sorted(colc)
-    def color(rx, w):
-        t = rx * (ow - 1) / max(1, w - 1)
-        k = min(keys, key=lambda k: abs(k - t)); return colc[k]
+    def color(rx, w):   # 열마다 튀는 안티에일리어싱 색 대신 밑줄과 같은 매끄러운 밝은 그라데이션
+        return (3, 3, 6, 6)[min(3, rx * 4 // max(1, w))]
     m = _hangul_line(text)
     for _g in (2, 3):   # 원본 글자 폭에 가깝게 자간 확장(최대 3px)
         _m = _hangul_line(text, _g)
