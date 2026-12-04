@@ -7,8 +7,8 @@
 ## 적용 방법
 1. 아래 해시와 일치하는 **원본 `Wild Card (Japan).wsc`**를 준비합니다.
    - PowerShell: `Get-FileHash -Algorithm MD5 -LiteralPath '.\Wild Card (Japan).wsc'`
-2. xdeltaUI 같은 도구로 원본에 `WildCard_KO_v1.1.xdelta`를 적용합니다. (Patch = xdelta, Source File = 원본 ROM, Output File = 새 파일명)
-   - 명령줄: `xdelta3 -d -s "Wild Card (Japan).wsc" WildCard_KO_v1.1.xdelta "Wild Card (Korean).wsc"`
+2. xdeltaUI 같은 도구로 원본에 `WildCard_KO_v1.2.xdelta`를 적용합니다. (Patch = xdelta, Source File = 원본 ROM, Output File = 새 파일명)
+   - 명령줄: `xdelta3 -d -s "Wild Card (Japan).wsc" WildCard_KO_v1.2.xdelta "Wild Card (Korean).wsc"`
 3. 만들어진 ROM을 BizHawk·Mednafen·Oswan 등 원더스완 컬러 에뮬레이터에서 실행합니다.
 
 | 항목 | 값 |
@@ -17,13 +17,13 @@
 | 원본 ROM CRC32 | `d9401f0a` |
 | 원본 ROM MD5 | `3da84c8d458cb9ef07b923dadb209990` |
 | 원본 ROM SHA-256 | `a1e11189ae0c15494379ae1611b285997d302a451f3233270c4ce9d8ad126c11` |
-| xdelta SHA-256 | `334f00600f5b1337971bc3535de71ed9b75726585154f5d4e285aa9cd992a024` |
+| xdelta SHA-256 | `f4b0c034dcc4e94ca437eac82bcf726f1869b762b5336c4bec9ae603037a436c` |
 | 결과 ROM 크기 | 2,097,152 바이트 |
-| 결과 ROM SHA-256 | `0ff80c66d6ed711339584cd6dbc83776208078efe4db5ef3c5cd5ee1fa46476c` |
+| 결과 ROM SHA-256 | `15af2fb3f440215eba6f08a246745b722948065dfbc62a96acc96e4930e4820d` |
 
 ## 주의
 - 원본에서 만든 **상태저장(세이브 스테이트)**은 쓰지 마세요. 글자가 깨지거나 멈출 수 있습니다. 일반 세이브(SRAM)는 이어서 쓸 수 있지만, 일본어로 입력한 이름은 다른 글자로 보입니다.
-- v1.0에서 직접 입력한 주인공 이름은 v1.1에서 다른 글자로 보일 수 있습니다. 세이브 자체는 이어서 쓸 수 있습니다.
+- v1.0에서 직접 입력한 주인공 이름은 v1.1 이후 버전에서 다른 글자로 보일 수 있습니다. 세이브 자체는 이어서 쓸 수 있습니다.
 - 실기·플래시 카트리지에서는 동작을 확인하지 않았습니다.
 
 ## 한글화 내용

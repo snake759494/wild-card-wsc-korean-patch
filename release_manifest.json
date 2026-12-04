@@ -1,12 +1,12 @@
 {
- "version": "v1.1",
- "asset": "WildCard_KO_v1.1.xdelta",
- "asset_size": 41959,
- "asset_sha256": "334f00600f5b1337971bc3535de71ed9b75726585154f5d4e285aa9cd992a024",
+ "version": "v1.2",
+ "asset": "WildCard_KO_v1.2.xdelta",
+ "asset_size": 41965,
+ "asset_sha256": "f4b0c034dcc4e94ca437eac82bcf726f1869b762b5336c4bec9ae603037a436c",
  "source_rom_size": 2097152,
  "source_rom_crc32": "d9401f0a",
  "source_rom_md5": "3da84c8d458cb9ef07b923dadb209990",
  "source_rom_sha256": "a1e11189ae0c15494379ae1611b285997d302a451f3233270c4ce9d8ad126c11",
  "result_rom_size": 2097152,
- "result_rom_sha256": "0ff80c66d6ed711339584cd6dbc83776208078efe4db5ef3c5cd5ee1fa46476c"
+ "result_rom_sha256": "15af2fb3f440215eba6f08a246745b722948065dfbc62a96acc96e4930e4820d"
 }
